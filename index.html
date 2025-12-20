@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>The Minimal Institute</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    /* --- Base Styles --- */
+    body {
+      background: #f8f5ef;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* --- Navigation --- */
+    nav {
+      width: 100%;
+      padding: 30px 0;
+      text-align: center;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    nav a, .dropbtn {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #111;
+      opacity: 0.6;
+      cursor: pointer;
+      transition: opacity 0.3s;
+      border: none;
+      background: none;
+      font-family: inherit;
+    }
+
+    nav a:hover, .dropdown:hover .dropbtn {
+      opacity: 1;
+    }
+
+    /* --- Dropdown Logic --- */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #f8f5ef;
+      min-width: 160px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.1);
+      z-index: 1;
+      text-align: left;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .dropdown-content a {
+      color: #111;
+      padding: 12px 16px;
+      display: block;
+      text-align: center;
+    }
+
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    /* --- Layout & Sections --- */
+    .container {
+      max-width: 1000px;
+      margin: 10vh auto;
+      padding: 24px;
+      text-align: justify;
+    }
+
+    .tab-content {
+      display: none; /* Hidden by default */
+    }
+
+    .active-tab {
+      display: block; /* Shown when active */
+    }
+
+    h1 {
+      font-size: 14px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 26px;
+      margin: 36px 0 16px;
+    }
+
+    p {
+      font-size: 15px;
+      line-height: 1.6;
+      opacity: 0.8;
+      margin-bottom: 24px;
+    }
+
+    /* --- Form Elements --- */
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      background: #fff;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background: #111;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #000;
+    }
+
+    .fineprint {
+      margin-top: 36px;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <ul>
+      <li><a href="#" onclick="showTab('press')">Press Release</a></li>
+      <li class="dropdown">
+        <span class="dropbtn">Research Products</span>
+        <div class="dropdown-content">
+          <a href="#" onclick="showTab('prod1')">Fine</a>
+          <a href="#" onclick="showTab('prod2')">NothingGPT</a>
+          <a href="#" onclick="showTab('prod3')">Void</a>
+        </div>
+      </li>
+      <li><a href="#" onclick="showTab('cert')">Certification</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1>The Minimal Institute</h1>
+
+    <section id="press" class="tab-content active-tab">
+      <span class="dateline">San Francisco, CA — December 20, 2025</span>
+      <h2>The Minimal Institute (TMI) Announces Its Formation</h2>
+      <p><strong>A research organization dedicated to solving modern problems with the least possible effort.</strong></p>
+      
+      <p>Today marks the public launch of The Minimal Institute (TMI), an independent research organization focused on addressing the most complex challenges of modern life using the smallest necessary interventions.</p>
+      
+      <p>After several years of internal study, TMI has concluded that many contemporary systems, particularly in artificial intelligence, wellness, and professional development, have become disproportionately elaborate relative to their actual impact.</p>
+      
+      <blockquote><i>“Our work suggests that most solutions are over-engineered,” said a spokesperson for the Institute on condition of anonymity. “In many cases, the optimal response is significantly less than what is currently being provided.”</i></blockquote>
+
+      <hr>
+    
+      <p>To support this thesis, TMI is releasing its initial set of research-backed public offerings.</p>
+
+      <h3>NothingGPT™<br><small>TMI Artificial Intelligence Division</small></h3>
+      <p>Following an extensive review of large language models and generative systems, TMI researchers determined that the majority of users behind prompts already contain their own answers.</p>
+      <p>NothingGPT™ is an artificial intelligence system that processes input requests and, in most cases, returns no output.</p>
+      <blockquote><i>“This was not a technical limitation,” the spokesperson clarified. “It was a design decision.”</i></blockquote>
+      <p>NothingGPT™ will be available to the public with individual and organizational access options.</p>
+
+      <hr>
+    
+      <h3>Fine™<br><small>TMI Wellness & Human Performance Study</small></h3>
+      <p>TMI’s longitudinal wellness research examined daily emotional check-ins across a broad demographic sample. The Institute’s conclusion was consistent. Most people are fine.</p>
+      <p>Fine™ is a lightweight digital check-in tool that confirms this assessment daily. Regardless of input, the system provides a clear, stable response: “You’re fine.”</p>
+      <p>In some cases, additional context may be offered, e.g., “Historically fine.”, “Statistically fine.”, “Fine under current market conditions.”</p>
+
+      <hr>
+    
+      <h3>Certified: I Am Done™<br><small>TMI Credentialing Program</small></h3>
+      <p>TMI’s credentialing division was established to address growing fatigue around professional certifications, continuous optimization, and self-improvement frameworks. The Institute now offers an official digital credential certifying that the recipient is done.</p>
+      <p>The certification does not require coursework, testing, or renewal.</p>
+      <blockquote><i>“You’ve completed enough,” the spokesperson said. “This certificate simply acknowledges that.”</i></blockquote>
+    </section>
+
+    <section id="prod1" class="tab-content">
+      <h2>Fine</h2>
+      <p>Our wellness app to reinforce that you are fine</p>
+    </section>
+
+    <section id="prod2" class="tab-content">
+      <h2>NothingGPT</h2>
+      <p>Our foundational GPT that does not answer your questions</p>
+    </section>
+
+    <section id="prod3" class="tab-content">
+      <h2>Coming Soon: Void</h2>
+      <p>A beautifully packaged box containing exactly what you need: nothing</p>
+    </section>
+
+    <section id="cert" class="tab-content">
+      <h2>Certified: I Am Done™</h2>
+      <p>Enter your name to receive official certification.</p>
+      <input id="name" type="text" placeholder="Your full name" autocomplete="off" />
+      <button onclick="generatePDF()">Get Certified</button>
+    </section>
+
+    <hr>
+
+    <div class="fineprint">
+      <p> </p>
+      The Minimal Institute (TMI) is an independent research organization dedicated to restraint, sufficiency, and strategic non-intervention.</p>
+      TMI operates on the principle that effort should be proportional to outcome, and that many modern problems persist not because they are unsolved, but because they are oversolved. The Institute might plan to publish additional findings in 2026.</p>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    function showTab(tabId) {
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active-tab'));
+      
+      document.getElementById(tabId).classList.add('active-tab');
+    }
+
+    function generatePDF() {
+      const name = document.getElementById("name").value.trim();
+      if (!name) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "pt",
+        format: "letter"
+      });
+
+      const center = 306;
+
+      doc.setFont("Times", "Normal");
+      doc.setFontSize(12);
+      doc.text("THE MINIMAL INSTITUTE", center, 80, { align: "center" });
+
+      doc.setFontSize(20);
+      doc.text("Certificate of Completion", center, 120, { align: "center" });
+
+      doc.setFontSize(14);
+      doc.text("This certifies that", center, 170, { align: "center" });
+
+      doc.setFontSize(22);
+      doc.text(name, center, 205, { align: "center" });
+
+      doc.setFontSize(14);
+      doc.text("has satisfied the requirements of", center, 245, { align: "center" });
+
+      doc.setFontSize(24);
+      doc.text("CERTIFIED: I AM DONE", center, 285, { align: "center" });
+
+      doc.setFontSize(12);
+      doc.text(
+        "No further action is required.\nThis certification does not expire.",
+        center,
+        330,
+        { align: "center" }
+      );
+
+      doc.setFontSize(10);
+      doc.text(
+        "Issued by The Minimal Institute (TMI)\nDepartment of Closure\n",
+        center,
+        420,
+        { align: "center" }
+      );
+
+      doc.save(`TMI-Certified-${name.replace(/\s+/g, "-")}.pdf`);
+    }
+  </script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <title>The Minimal Institute</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
 
   <style>
     /* --- Base Styles --- */
@@ -212,7 +213,7 @@
 
     <section id="prod2" class="tab-content">
       <h2>NothingGPT</h2>
-      <p>Our foundational GPT that does not answer your questions</p>
+      <p>Our foundational GPT model that does not answer your questions</p>
     </section>
 
     <section id="prod3" class="tab-content">
@@ -221,10 +222,26 @@
     </section>
 
     <section id="cert" class="tab-content">
-      <h2>Certified: I Am Done™</h2>
-      <p>Enter your name to receive official certification.</p>
-      <input id="name" type="text" placeholder="Your full name" autocomplete="off" />
-      <button onclick="generatePDF()">Get Certified</button>
+      <h2>Certified: Sufficiently Done™</h2>
+          
+      <p>The Minimal Institute issues this certification to individuals who have satisfied the informal but widely understood requirements of personal and professional self-improvement. These requirements include, but are not limited to: addressing growth opportunities, AI Fluency, self-reflection, and trying a little harder.</p>
+    
+      <p><strong>After review, no further action is required.</strong></p>
+    
+      <h3>What This Certification Means</h3>
+      <p>Being Certified: Sufficiently Done indicates that you have engaged sufficiently, reflected adequately, and you may now stop. There is no need for further courses or coaching</p><p></p>
+      <p>The Minimal Institute has determined these to be unnecessary.</p>
+    
+      <h3>Issuance</h3>
+      <p>Certificates are issued digitally and delivered immediately. A printable PDF is provided for personal records, professional profiles, or quiet display.</p>
+    
+      <h3>Cost: $3</h3>
+    
+      <div class="input-group" style="margin-top: 60px; border-top: 1px solid #eee; padding-top: 40px;">
+        <p style="text-align: center; opacity: 0.6;">Enter your name to proceed.</p>
+        <input id="name" type="text" placeholder="Your full name" autocomplete="off" />
+        <button onclick="generatePDF()">Pay $3 & Get Certified</button>
+      </div>
     </section>
 
     <hr>
@@ -259,7 +276,7 @@
 
       const center = 306;
 
-      doc.setFont("Times", "Normal");
+      doc.setFont("Garamond", "Normal");
       doc.setFontSize(12);
       doc.text("THE MINIMAL INSTITUTE", center, 80, { align: "center" });
 
@@ -276,11 +293,11 @@
       doc.text("has satisfied the requirements of", center, 245, { align: "center" });
 
       doc.setFontSize(24);
-      doc.text("CERTIFIED: I AM DONE", center, 285, { align: "center" });
+      doc.text("SUFFICIENTLY DONE", center, 285, { align: "center" });
 
       doc.setFontSize(12);
       doc.text(
-        "No further action is required.\nThis certification does not expire.",
+        "No further certification is required.\nThis certification does not expire.",
         center,
         330,
         { align: "center" }
@@ -288,7 +305,7 @@
 
       doc.setFontSize(10);
       doc.text(
-        "Issued by The Minimal Institute (TMI)\nDepartment of Closure\n",
+        "Issued by The Minimal Institute (TMI)\n",
         center,
         420,
         { align: "center" }

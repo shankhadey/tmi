@@ -83,10 +83,24 @@
 
     /* --- Layout & Sections --- */
     .container {
+      position: relative;
       max-width: 1000px;
       margin: 10vh auto;
       padding: 24px;
       text-align: justify;
+    }
+
+    .logo-overlay {
+      position: absolute;
+      top: -60px; /* Adjust this number to move the logo up into the whitespace */
+      left: 24px;  /* Aligns it with the left edge of your text padding */
+    }
+
+    .logo-overlay img {
+      width: 150px; /* Adjust size as needed */
+      height: auto;
+      opacity: 0.9;
+      mix-blend-mode: multiply;
     }
 
     .tab-content {
@@ -147,6 +161,58 @@
       font-size: 11px;
       opacity: 0.6;
     }
+
+    .void-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 0;
+    }
+
+    .void-box {
+      width: 200px;
+      height: 200px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #fff;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      position: relative;
+      transition: transform 0.6s ease;
+    }
+
+    .void-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 50px rgba(0,0,0,0.08);
+    }
+
+    /* Creating a "hollow" look with an inner shadow */
+    .void-box::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      border: 1px dashed rgba(0,0,0,0.05);
+    }
+
+    .void-caption {
+      margin-top: 30px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.5;
+    }
+
+    .void-button {
+      margin-top: 20px;
+      background: none !important;
+      color: #111 !important;
+      border: 1px solid #111 !important;
+      opacity: 0.3;
+      cursor: not-allowed !important;
+      width: auto !important;
+      padding: 10px 30px !important;
+    }
   </style>
 </head>
 
@@ -168,6 +234,9 @@
   </nav>
 
   <main class="container">
+    <div class="logo-overlay">
+      <img src="tmilogo.png" alt="TMI Logo">
+    </div>
     <h1>The Minimal Institute</h1>
 
     <section id="press" class="tab-content active-tab">
@@ -186,10 +255,10 @@
       <p>To support this thesis, TMI is releasing its initial set of research-backed public offerings.</p>
 
       <h3>NothingGPT™<br><small>TMI Artificial Intelligence Division</small></h3>
-      <p>Following an extensive review of large language models and generative systems, TMI researchers determined that the majority of users behind prompts already contain their own answers.</p>
+      <p>Following an extensive review of large language models and generative systems, TMI researchers determined that the majority of users behind prompts already know their own answers.</p>
       <p>NothingGPT™ is an artificial intelligence system that processes input requests and, in most cases, returns no output.</p>
-      <blockquote><i>“This was not a technical limitation,” the spokesperson clarified. “It was a design decision.”</i></blockquote>
-      <p>NothingGPT™ will be available to the public with individual and organizational access options.</p>
+      <blockquote><i>“This is not a technical limitation,” the spokesperson clarified. “It was a design decision.”</i></blockquote>
+      <p>NothingGPT™ will be available to the public from today.</p>
 
       <hr>
     
@@ -207,18 +276,38 @@
     </section>
 
     <section id="prod1" class="tab-content">
-      <h2>Fine</h2>
-      <p>Our wellness app to reinforce that you are fine</p>
+      <h2>Fine™</h2>
+      <p>A lightweight digital check-in tool. Regardless of your current state, TMI confirms the baseline assessment.</p>
+      
+      <div class="input-group" style="text-align: center;">
+        <p>How are you feeling today?</p>
+        <input id="fine-input" type="text" placeholder="Describe your state..." style="text-align: center;" />
+        <button onclick="checkFine()">Check Status</button>
+        
+        <div id="fine-result" style="margin-top: 40px; font-size: 24px; font-weight: bold; min-height: 30px;"></div>
+      </div>
     </section>
 
     <section id="prod2" class="tab-content">
       <h2>NothingGPT</h2>
       <p>Our foundational GPT model that does not answer your questions</p>
+      <div class="input-group">
+        <textarea id="gpt-input" placeholder="Enter your complex prompt here..." style="width: 100%; height: 100px; padding: 10px; font-family: inherit; border: 1px solid #ccc;"></textarea>
+        <button onclick="runNothingGPT()" style="margin-top: 10px;">Process Prompt</button>
+        <p id="gpt-output" style="margin-top: 20px; font-style: italic; opacity: 0.5; text-align: center;"></p>
+      </div>
     </section>
 
     <section id="prod3" class="tab-content">
       <h2>Coming Soon: Void</h2>
-      <p>A beautifully packaged box containing exactly what you need: nothing</p>
+      <p>A beautifully packaged box containing exactly what you need: nothing. Designed for those who have everything and seek the luxury of vacuum.</p>
+      <div class="void-container">
+        <div class="void-box">
+          </div>
+        <p class="void-caption">The TMI Void (Standard Edition)</p>
+        <button class="void-button" disabled>Out of Stock</button>
+        <p style="font-size: 10px; opacity: 0.5; text-align: center;">By design, we have produced zero units.</p>
+      </div>
     </section>
 
     <section id="cert" class="tab-content">
@@ -235,12 +324,55 @@
       <h3>Issuance</h3>
       <p>Certificates are issued digitally and delivered immediately. A printable PDF is provided for personal records, professional profiles, or quiet display.</p>
     
-      <h3>Cost: $3</h3>
+      <h3>Cost: $23.99</h3>
     
       <div class="input-group" style="margin-top: 60px; border-top: 1px solid #eee; padding-top: 40px;">
         <p style="text-align: center; opacity: 0.6;">Enter your name to proceed.</p>
         <input id="name" type="text" placeholder="Your full name" autocomplete="off" />
-        <button onclick="generatePDF()">Pay $3 & Get Certified</button>
+        <!-- <button onclick="generatePDF()">Pay & Get Certified</button> -->
+        
+        <div style="
+          overflow: auto;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          align-items: center;
+          width: 259px;
+          background: #f8f5ef;
+          border: 0px solid rgba(0, 0, 0, 0.1);
+          box-shadow: -2px 10px 5px rgba(0, 0, 0, 0);
+          border-radius: 10px;
+          font-family: SQ Market, SQ Market, Helvetica, Arial, sans-serif;
+          ">
+          <div style="padding: 20px;">
+            <a id="buy-link" href="https://square.link/u/myzV2WXq?src=embed" style="
+            display: inline-block;
+            font-size: 18px;
+            line-height: 48px;
+            height: 48px;
+            color: #ffffff;
+            min-width: 212px;
+            background-color: #006aff;
+            text-align: center;
+            box-shadow: 0 0 0 1px rgba(0,0,0,.1) inset;
+            border-radius: 6px;
+          ">Pay & Get Certified</a>
+          </div>
+        </div>
+        
+        <script>
+          // Save name to memory when they click the link
+          document.getElementById('buy-link').addEventListener('click', function() {
+            const name = document.getElementById('name').value.trim();
+            if (name) {
+              localStorage.setItem('certName', name);
+            } else {
+              alert("Please enter your name before proceeding.");
+              event.preventDefault(); // Stop them from paying without a name
+            }
+          });
+        </script>
+        
       </div>
     </section>
 
@@ -256,11 +388,72 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
+
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const status = urlParams.get('status');
+      const savedName = localStorage.getItem('certName');
+
+      if (status === 'success' && savedName) {
+        // Fill the input field back up just for visual confirmation
+        document.getElementById('name').value = savedName;
+        
+        // Switch to the cert tab so they see it happen
+        showTab('cert');
+        
+        // Trigger the PDF generation
+        generatePDF();
+        
+        // Clean up: remove the name from memory and the URL
+        localStorage.removeItem('certName');
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    };
+
     function showTab(tabId) {
       const tabs = document.querySelectorAll('.tab-content');
       tabs.forEach(tab => tab.classList.remove('active-tab'));
       
       document.getElementById(tabId).classList.add('active-tab');
+    }
+
+    function runNothingGPT() {
+      const output = document.getElementById('gpt-output');
+      const input = document.getElementById('gpt-input').value;
+      
+      if (!input.trim()) {
+        output.innerText = "Input required for non-response.";
+        return;
+      }
+
+      output.innerText = "Processing...";
+      
+      setTimeout(() => {
+        // The peak of TMI technology: returning nothing.
+        output.innerText = ""; 
+        console.log("NothingGPT: Response withheld by design.");
+      }, 1500);
+    }
+
+    function checkFine() {
+      const responses = [
+        "You’re fine.",
+        "Historically fine.",
+        "Statistically fine.",
+        "Fine under current market conditions.",
+        "Adequately fine."
+      ];
+      
+      const resultDiv = document.getElementById('fine-result');
+      // Select a random "fine" variation
+      const randomFine = responses[Math.floor(Math.random() * responses.length)];
+      
+      resultDiv.style.opacity = 0;
+      setTimeout(() => {
+        resultDiv.innerText = randomFine;
+        resultDiv.style.transition = "opacity 1s";
+        resultDiv.style.opacity = 1;
+      }, 300);
     }
 
     function generatePDF() {
@@ -276,6 +469,10 @@
 
       const center = 306;
 
+      const logoImg = document.querySelector(".logo-overlay img");
+      doc.addImage(logoImg, 'PNG', 10, 10, 40, 40);
+
+
       doc.setFont("Garamond", "Normal");
       doc.setFontSize(12);
       doc.text("THE MINIMAL INSTITUTE", center, 80, { align: "center" });
@@ -286,7 +483,11 @@
       doc.setFontSize(14);
       doc.text("This certifies that", center, 170, { align: "center" });
 
-      doc.setFontSize(22);
+      let nameSize = 22;
+      if (name.length > 25) nameSize = 16;
+      if (name.length > 35) nameSize = 12; // For the truly over-achieving names
+      
+      doc.setFontSize(nameSize);
       doc.text(name, center, 205, { align: "center" });
 
       doc.setFontSize(14);
@@ -314,5 +515,6 @@
       doc.save(`TMI-Certified-${name.replace(/\s+/g, "-")}.pdf`);
     }
   </script>
+
 </body>
 </html>

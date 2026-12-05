@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Phone Ruler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, physical, nothing on screen that isn't the ruler.
+   IDEA: an endless yellow tape — the phone is a window onto it; you roll it with your thumb.
+   PICTURE: full-bleed tick scales, cm on one edge, inches on the other, one red line with a soft shadow and a single reading.
+   COLOUR and TYPE: safety yellow #ffd23f, ink #141414, red #e3120b; night is graphite with yellow ticks. Barlow Condensed numerals, Inter UI.
+   LAYOUT: canvas fills the screen; one small menu mark at the far end; sheets rise from the bottom only when asked. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1c1e);--ink:light-dark(#141414,#ffd23f);--red:#e3120b;--panel:light-dark(#fffdf3,#26282b);--txt:light-dark(#141414,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]:not(.tip){display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+canvas#r{position:fixed;inset:0;width:100%;height:100%;display:block}
+.read{position:fixed;z-index:2;background:var(--red);color:#fff;border:0;border-radius:12px;padding:8px 14px 7px;text-align:center;box-shadow:0 4px 14px #0000002e;transform:translate(-50%,-50%);cursor:pointer;min-height:44px;font:inherit}
+.read b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.read small{display:block;font:500 12px/1.3 Inter,sans-serif;opacity:.85;white-space:nowrap;margin-top:2px}
+.menu{position:fixed;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);display:grid;place-items:center;cursor:pointer;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+.land .menu{left:auto;bottom:auto;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
+.tip{position:fixed;z-index:2;left:var(--tx,50%);top:var(--ty,50%);transform:translate(-50%,-50%);width:min(calc(100vw - 150px),300px);text-align:center;font-size:15px;line-height:1.4;pointer-events:none;transition:opacity .4s}
+.tip[hidden]{display:block;opacity:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:5;background:#0004;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;z-index:6;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 40px));width:min(92vw,400px);max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);color:var(--txt);border-radius:18px;padding:18px;box-shadow:0 10px 40px #0004;display:grid;gap:10px;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:translate(-50%,0)}
+.sheet h2{margin:0;font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.sheet p{margin:0;font-size:14px}
+.sheet button,.sheet select{font:600 16px Inter,sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:0;background:color-mix(in srgb,var(--txt) 8%,transparent);color:var(--txt);cursor:pointer;text-align:start}
+.sheet button.pri{background:var(--txt);color:var(--panel);text-align:center}
+.sheet label{font-size:13px;font-weight:600;display:grid;gap:4px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sheet .sw button,.sw label{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;border:2px solid color-mix(in srgb,var(--txt) 25%,transparent);cursor:pointer;display:grid;place-items:center;font-size:11px;font-weight:600;text-align:center;color:var(--txt);position:relative;overflow:hidden}
+.sheet .sw button[aria-checked=true],.sw label.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--txt)}
+.sw input{position:absolute;inset:-8px;width:60px;height:60px;opacity:0;cursor:pointer}
+.sw .rb{background:conic-gradient(#ff4d4d,#ffd23f,#5ed17a,#4da3ff,#b67cff,#ff4d4d)}
+.sheet .lbl{font-size:13px;font-weight:600;margin-top:4px}
+.pair{display:flex;gap:8px}.pair button{flex:1;text-align:center}
+.cal{position:fixed;inset:0;z-index:4;background:var(--bg);display:none;touch-action:none}
+.cal.on{display:block}
+.obj{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);border:2px solid var(--red);background:repeating-linear-gradient(45deg,#e3120b14 0 8px,transparent 8px 16px)}
+.obj.coin{border-radius:50%}
+.row{display:flex;gap:8px;align-items:center}
+.row input[type=range]{flex:1;height:44px;accent-color:var(--red)}
+.row button{padding:0;width:48px;flex:none;font-size:22px;text-align:center}
+@media (prefers-reduced-motion:reduce){.sheet,.tip{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="r" aria-label="Ruler with centimetre and inch scales. Tap to place a measuring line, drag to scroll."></canvas>
+<button class="read" id="read" hidden aria-label="Reading, tap to switch units"></button>
+<div class="tip" id="tip" hidden></div>
+<button class="menu" id="menuBtn" aria-label="Menu"><svg width="22" height="6" viewBox="0 0 22 6" fill="currentColor"><circle cx="3" cy="3" r="2.4"/><circle cx="11" cy="3" r="2.4"/><circle cx="19" cy="3" r="2.4"/></svg></button>
+
+<div class="cal" id="cal"><div class="obj" id="obj"></div></div>
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="menu" role="dialog" aria-label="Menu">
+  <p class="lbl" id="swLbl">Colour</p>
+  <div class="sw" id="sw" role="radiogroup" aria-labelledby="swLbl"></div>
+  <p id="scaleInfo"></p>
+  <button id="mCal">Check with a card or coin</button>
+  <button id="mZero">Back to zero</button>
+  <button id="mFs">Full screen</button>
+</div>
+
+<div class="sheet" id="hello" role="dialog" aria-label="Welcome">
+  <h2 id="hTitle"></h2>
+  <p id="hText"></p>
+  <div class="pair"><button id="hCheck">Check with a card</button><button class="pri" id="hOk">Looks good</button></div>
+</div>
+
+<div class="sheet" id="calSheet" role="dialog" aria-label="Calibrate">
+  <h2>Match a real object</h2>
+  <p id="calTip"></p>
+  <label id="pickWrap" hidden>Which phone is this?<select id="pick"></select></label>
+  <select id="ref" aria-label="Reference object">
+    <option value="card">Bank / ID card (85.60 × 53.98 mm)</option>
+    <option value="usq">US quarter (24.26 mm)</option>
+    <option value="eur1">1 euro coin (23.25 mm)</option>
+    <option value="gbp1">UK £1 coin (23.43 mm)</option>
+    <option value="inr10">India ₹10 coin (27.00 mm)</option>
+    <option value="cad1">Canadian loonie (26.50 mm)</option>
+  </select>
+  <div class="row"><button id="minus" aria-label="Smaller">−</button><input type="range" id="sl" min="2" max="12" step="0.005" aria-label="Scale"><button id="plus" aria-label="Larger">+</button></div>
+  <div class="pair"><button id="reset">Auto-detect</button><button class="pri" id="done">Done</button></div>
+</div>
+
+<script>
+{
+const MM_IN = 25.4;
+// iPhones: Safari hides the model, so match screen points + pixel ratio. Values are CSS points per physical inch.
+const IOS = {
+  '320x568@2': [['iPhone SE (1st gen) / 5s', 163]],
+  '375x667@2': [['iPhone SE (2nd/3rd gen) / 6–8', 163]],
+  '414x736@3': [['iPhone 6–8 Plus', 153.7]],
+  '375x667@3': [['iPhone 6–8 Plus with Display Zoom', 139.2]],
+  '375x812@3': [['iPhone X / XS / 11 Pro', 152.7], ['iPhone 12 mini / 13 mini', 165.3], ['A Pro Max or Plus with Display Zoom', 133.8]],
+  '414x896@2': [['iPhone XR / 11', 163]],
+  '414x896@3': [['iPhone XS Max / 11 Pro Max', 152.7]],
+  '320x693@3': [['iPhone 12–15 with Display Zoom', 125.5]],
+  '390x844@3': [['iPhone 12 / 13 / 14 / 16e', 153.3]],
+  '428x926@3': [['iPhone 12–13 Pro Max / 14 Plus', 152.7]],
+  '393x852@3': [['iPhone 14 Pro / 15 / 15 Pro / 16', 153.3]],
+  '430x932@3': [['iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus', 153.3]],
+  '402x874@3': [['iPhone 16 Pro / 17 / 17 Pro', 153.3]],
+  '420x912@3': [['iPhone Air', 153.3]],
+  '440x956@3': [['iPhone 16 Pro Max / 17 Pro Max', 153.3]]
+};
+// Android (Chrome shares the model on request): physical width of the screen's short side, in mm.
+const DROID = [
+  ['Pixel 6 Pro',71.44,'Pixel 6 Pro'],['Pixel 6a',63.94,'Pixel 6a'],['Pixel 6',66.75,'Pixel 6'],
+  ['Pixel 7 Pro',71.44,'Pixel 7 Pro'],['Pixel 7a',63.94,'Pixel 7a'],['Pixel 7',65.94,'Pixel 7'],
+  ['Pixel 8 Pro',69.81,'Pixel 8 Pro'],['Pixel 8a',63.8,'Pixel 8a'],['Pixel 8',64.09,'Pixel 8'],
+  ['Pixel 9 Pro XL',70.24,'Pixel 9 Pro XL'],['Pixel 9 Pro',65.68,'Pixel 9 Pro'],['Pixel 9a',65,'Pixel 9a'],['Pixel 9',65,'Pixel 9'],
+  ['Pixel 10 Pro XL',70.24,'Pixel 10 Pro XL'],['Pixel 10 Pro',65.68,'Pixel 10 Pro'],['Pixel 10',65,'Pixel 10'],
+  ['SM-G991',65.16,'Galaxy S21'],['SM-G996',69.62,'Galaxy S21+'],['SM-G998',71.02,'Galaxy S21 Ultra'],
+  ['SM-S901',64.54,'Galaxy S22'],['SM-S906',69.8,'Galaxy S22+'],['SM-S908',73.15,'Galaxy S22 Ultra'],
+  ['SM-S911',64.54,'Galaxy S23'],['SM-S916',69.8,'Galaxy S23+'],['SM-S918',73.15,'Galaxy S23 Ultra'],['SM-S711',68.07,'Galaxy S23 FE'],
+  ['SM-S921',65.94,'Galaxy S24'],['SM-S926',71.3,'Galaxy S24+'],['SM-S928',72.42,'Galaxy S24 Ultra'],['SM-S721',71.25,'Galaxy S24 FE'],
+  ['SM-S931',65.94,'Galaxy S25'],['SM-S936',71.3,'Galaxy S25+'],['SM-S938',73.46,'Galaxy S25 Ultra'],
+  ['SM-A145',68.58,'Galaxy A14'],['SM-A155',69.27,'Galaxy A15'],['SM-A165',71.25,'Galaxy A16'],['SM-A256',69.27,'Galaxy A25'],
+  ['SM-A346',70.34,'Galaxy A34'],['SM-A356',70.34,'Galaxy A35'],['SM-A536',67.73,'Galaxy A53'],['SM-A546',68.07,'Galaxy A54'],
+  ['SM-A556',70.34,'Galaxy A55'],['SM-A566',71.25,'Galaxy A56'],
+  ['CPH2449',69.68,'OnePlus 11'],['CPH2451',69.68,'OnePlus 11'],['CPH2581',71.72,'OnePlus 12'],['CPH2583',71.72,'OnePlus 12']
+];
+const REFS = {card:{w:53.98,h:85.6},usq:{d:24.26},eur1:{d:23.25},gbp1:{d:23.43},inr10:{d:27},cad1:{d:26.5}};
+const SNAP = 18; // px: how close the line must come to the top edge to lock onto it
+
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return localStorage.getItem('ruler.' + k)}catch(e){return null}}, set(k, v){try{v === null ? localStorage.removeItem('ruler.' + k) : localStorage.setItem('ruler.' + k, v)}catch(e){}}};
+const cv = $('r'), ctx = cv.getContext('2d'), read = $('read'), tip = $('tip');
+const coarse = matchMedia('(pointer:coarse)').matches;
+const guessPxMm = (coarse ? 160 : 96) / MM_IN;
+let autoPxMm = null, autoName = '', candidates = [], manual = false;
+let pxMm = guessPxMm, markMm = null, offMm = 0, W = 0, H = 0, land = false, snapped = false;
+let unit = store.get('unit') === 'in' ? 'in' : 'cm';
+{ const s = parseFloat(store.get('pxmm')); if (s > 1 && s < 20) { pxMm = s; manual = true; } }
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ok = p => p * MM_IN > 100 && p * MM_IN < 230;
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+
+function setAuto(p, name){
+  if (!ok(p)) return;
+  autoPxMm = p; autoName = name;
+  if (!manual) pxMm = p;
+  draw();
+}
+function detect(){
+  const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+  const dpr = Math.round((window.devicePixelRatio || 1) * 4) / 4;
+  if (/iPhone/.test(navigator.userAgent)) {
+    candidates = IOS[sw + 'x' + sh + '@' + dpr] || [];
+    if (candidates.length) setAuto(candidates[0][1] / MM_IN, candidates[0][0]);
+    return Promise.resolve();
+  }
+  const ua = navigator.userAgentData;
+  if (ua && ua.mobile && ua.getHighEntropyValues) {
+    return ua.getHighEntropyValues(['model']).then(v => {
+      const m = (v.model || '').trim();
+      const hit = DROID.find(d => /^(SM-|CPH)/.test(d[0]) ? m.startsWith(d[0]) : m === d[0]);
+      if (hit) setAuto(sw / hit[1], hit[2]);
+    }).catch(() => {});
+  }
+  return Promise.resolve();
+}
+
+function frac(inches){
+  let s = Math.round(inches * 16), whole = Math.floor(s / 16), n = s % 16, d = 16;
+  while (n && n % 2 === 0) { n /= 2; d /= 2; }
+  return (whole || !n ? whole : '') + (n ? (whole ? ' ' : '') + n + '/' + d : '') + ' in';
+}
+
+// u = distance along the rule on screen, v = distance in from the edge
+function draw(){
+  const dpr = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight; land = W > H;
+  document.body.classList.toggle('land', land);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const L = land ? W : H, C = land ? H : W, sc = Math.min(1, C / 360);
+  const P = (u, v, far) => { const vv = far ? C - v : v; return land ? [u, vv] : [vv, u]; };
+  const tick = (u, len, far, wdt) => {
+    const a = P(u, 0, far), b = P(u, len, far);
+    ctx.lineWidth = wdt; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  };
+  const label = (t, u, v, far, font) => {
+    const [x, y] = P(u, v, far);
+    ctx.font = font; ctx.textAlign = land ? 'center' : (far ? 'right' : 'left');
+    ctx.fillText(t, x, y);
+  };
+  ctx.strokeStyle = ctx.fillStyle = css('--ink'); ctx.textBaseline = 'middle';
+  const offPx = offMm * pxMm, num = s => '700 ' + Math.round(s * sc) + 'px "Barlow Condensed", sans-serif';
+  for (let i = Math.floor(offMm); (i - offMm) * pxMm <= L + 1; i++) {
+    const u = i * pxMm - offPx + 0.5, big = i % 10 === 0, half = i % 5 === 0;
+    tick(u, (big ? 36 : half ? 25 : 15) * sc, false, big ? 1.6 : 1);
+    if (big && i) label(String(i / 10), u, 50 * sc, false, num(22));
+  }
+  const px16 = pxMm * MM_IN / 16;
+  for (let j = Math.floor(offPx / px16); j * px16 - offPx <= L + 1; j++) {
+    const u = j * px16 - offPx + 0.5;
+    const len = j % 16 === 0 ? 40 : j % 8 === 0 ? 30 : j % 4 === 0 ? 22 : j % 2 === 0 ? 16 : 10;
+    tick(u, len * sc, true, j % 16 === 0 ? 1.6 : 1);
+    if (j % 16 === 0 && j) label(String(j / 16), u, 56 * sc, true, num(24));
+  }
+  if (offPx < 40) {
+    const f = '600 ' + Math.round(14 * sc) + 'px Inter, sans-serif';
+    label('cm', 12 + 26 * sc - offPx, 50 * sc, false, f);
+    label('in', 12 + 26 * sc - offPx, 56 * sc, true, f);
+  }
+  drawMark(L);
+}
+
+function drawMark(L){
+  read.hidden = markMm === null;
+  if (markMm === null) return;
+  const m = (markMm - offMm) * pxMm;
+  if (m >= -4 && m <= L + 4) {
+    const y = Math.max(1, m);
+    ctx.save();
+    ctx.shadowColor = '#0000004d'; ctx.shadowBlur = 6; ctx.shadowOffsetY = land ? 0 : 2; ctx.shadowOffsetX = land ? 2 : 0;
+    ctx.strokeStyle = css('--red'); ctx.lineWidth = snapped ? 3 : 2; ctx.beginPath();
+    if (land) { ctx.moveTo(y, 0); ctx.lineTo(y, H); } else { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke(); ctx.restore();
+  }
+  const inches = markMm / MM_IN, cm = (markMm / 10).toFixed(markMm < 100 ? 2 : 1) + ' cm';
+  const arrow = m < -4 ? (land ? '← ' : '↑ ') : m > L + 4 ? (land ? '→ ' : '↓ ') : '';
+  read.innerHTML = '<b>' + arrow + (unit === 'cm' ? cm : frac(inches)) + '</b><small>' +
+    (unit === 'cm' ? frac(inches) + ' · ' + markMm.toFixed(1) + ' mm' : cm + ' · ' + inches.toFixed(3) + ' in') + '</small>';
+  const c = Math.max(0, Math.min(L, m));
+  if (land) { read.style.left = Math.min(W - 110, Math.max(90, c + (c < 120 ? 90 : -90))) + 'px'; read.style.top = H / 2 + 'px'; }
+  else { read.style.left = W / 2 + 'px'; read.style.top = Math.max(40, Math.min(H - 90, c + (c < 70 ? 44 : -40))) + 'px'; }
+}
+
+// one-time tips, then they go away for good
+let tipTimer;
+function say(key, text, ms){
+  if (store.get('tip.' + key)) return;
+  store.set('tip.' + key, '1');
+  // sit on the half of the screen away from the line and its reading
+  const L = land ? W : H, m = markMm === null ? 0 : (markMm - offMm) * pxMm, at = (m < L / 2 ? 72 : 28) + '%';
+  tip.style.setProperty('--tx', land ? at : '50%'); tip.style.setProperty('--ty', land ? '50%' : at);
+  tip.textContent = typeof text === 'function' ? text() : text; tip.hidden = false;
+  clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, ms || 5000);
+}
+const hush = () => { tip.hidden = true; };
+
+// tape physics: drag the tape, flick it, the line locks onto the top edge
+let pd = null, vel = 0, raf = 0;
+const pos = e => land ? e.clientX : e.clientY;
+function scrollTo(next, fromDrag){
+  next = Math.max(0, next);
+  if (markMm !== null && fromDrag) {
+    const near = Math.abs((markMm - next) * pxMm) < SNAP;
+    if (near && !snapped) buzz();
+    snapped = near;
+    if (near) next = markMm;
+  } else snapped = markMm !== null && Math.abs(markMm - next) < 1e-6;
+  offMm = next; draw();
+}
+function coast(){
+  cancelAnimationFrame(raf);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const step = () => {
+    vel *= 0.94;
+    if (Math.abs(vel) < 0.02 || (offMm <= 0 && vel > 0)) {
+      // settle into the lock if the tape came to rest close to it
+      if (markMm !== null && Math.abs((markMm - offMm) * pxMm) < SNAP) { scrollTo(markMm, true); afterSnap(); }
+      return;
+    }
+    scrollTo(offMm - vel * 16 / pxMm, false);
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+function afterSnap(){ if (snapped) say('slide', () => 'Now slide the phone until its ' + (land ? 'left' : 'top') + ' edge sits where the line was, then tap the far end.', 6000); }
+
+cv.addEventListener('pointerdown', e => {
+  cancelAnimationFrame(raf); hush();
+  cv.setPointerCapture(e.pointerId);
+  const near = markMm !== null && Math.abs((markMm - offMm) * pxMm - pos(e)) < 26;
+  pd = {start: pos(e), off: offMm, mode: near ? 'line' : 'tap', last: pos(e), t: performance.now(), moved: false};
+  vel = 0;
+});
+cv.addEventListener('pointermove', e => {
+  if (!pd) return;
+  const p = pos(e), d = p - pd.start, now = performance.now();
+  if (Math.abs(d) > 8) pd.moved = true;
+  if (pd.mode === 'tap' && pd.moved) pd.mode = 'scroll';
+  if (pd.mode === 'line' && pd.moved) { markMm = Math.max(0, offMm + p / pxMm); snapped = false; draw(); }
+  if (pd.mode === 'scroll') {
+    vel = 0.8 * vel + 0.2 * (p - pd.last) / Math.max(1, now - pd.t);
+    scrollTo(pd.off - d / pxMm, true);
+  }
+  pd.last = p; pd.t = now;
+});
+cv.addEventListener('pointerup', e => {
+  if (!pd) return;
+  if (pd.mode === 'tap') { markMm = offMm + pos(e) / pxMm; snapped = false; draw(); say('snap', () => 'To keep measuring past the screen, drag the tape until the line reaches the ' + (land ? 'left edge' : 'top') + '. It locks there.', 6000); }
+  else if (pd.mode === 'line' && !pd.moved) { markMm = null; snapped = false; draw(); }
+  else if (pd.mode === 'scroll') { if (snapped) afterSnap(); else if (Math.abs(vel) > 0.25) coast(); }
+  pd = null;
+});
+cv.addEventListener('pointercancel', () => { pd = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); scrollTo(offMm + (e.deltaY || e.deltaX) / pxMm, false); }, {passive: false});
+addEventListener('keydown', e => {
+  if (document.querySelector('.sheet.on')) { if (e.key === 'Escape') closeAll(); return; }
+  if (['ArrowDown','ArrowRight'].includes(e.key)) { markMm = (markMm ?? offMm) + (e.shiftKey ? 10 : 1); e.preventDefault(); draw(); }
+  if (['ArrowUp','ArrowLeft'].includes(e.key)) { markMm = Math.max(0, (markMm ?? offMm) - (e.shiftKey ? 10 : 1)); e.preventDefault(); draw(); }
+  if (e.key === 'PageDown') scrollTo(offMm + (land ? W : H) / pxMm * 0.8, false);
+  if (e.key === 'PageUp') scrollTo(offMm - (land ? W : H) / pxMm * 0.8, false);
+});
+read.onclick = () => { unit = unit === 'cm' ? 'in' : 'cm'; store.set('unit', unit); draw(); };
+
+// colour: presets, auto (follows light/dark), or any custom colour
+const COLOURS = [['auto','Auto'],['#ffd23f','Yellow'],['#f4f1e8','White'],['#ff8a1f','Orange'],['#7fd18b','Green'],['#5aa9ff','Blue'],['#ff8fc0','Pink'],['#141414','Black']];
+const lum = h => { const c = [1,3,5].map(i => parseInt(h.substr(i,2),16)/255).map(v => v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+let colour = store.get('colour') || 'auto';
+function applyColour(){
+  const r = document.documentElement.style;
+  if (!/^#[0-9a-f]{6}$/i.test(colour)) { colour = 'auto'; ['--bg','--ink','--red'].forEach(k => r.removeProperty(k)); }
+  else {
+    const dark = lum(colour) < .22, ink = dark ? '#f5f5f0' : '#141414';
+    r.setProperty('--bg', colour); r.setProperty('--ink', ink);
+    // keep the red line visible on reddish tapes
+    const [R,G,B] = [1,3,5].map(i => parseInt(colour.substr(i,2),16));
+    r.setProperty('--red', R > 170 && G < 110 && B < 110 ? (dark ? '#f5f5f0' : '#141414') : '#e3120b');
+  }
+  const sw = $('sw');
+  sw.innerHTML = COLOURS.map(([v,n]) => '<button role="radio" aria-checked="' + (colour === v) + '" aria-label="' + n + '" data-c="' + v + '" style="background:' + (v === 'auto' ? 'linear-gradient(135deg,#ffd23f 50%,#1b1c1e 50%)' : v) + '"></button>').join('') +
+    '<label class="rb' + (COLOURS.some(c => c[0] === colour) ? '' : ' on') + '" aria-label="Custom colour"><input type="color" id="cust" value="' + (colour === 'auto' ? '#ffd23f' : colour) + '"></label>';
+  draw();
+}
+$('sw').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; colour = b.dataset.c; store.set('colour', colour === 'auto' ? null : colour); applyColour(); });
+$('sw').addEventListener('input', e => { if (e.target.id !== 'cust') return; colour = e.target.value; store.set('colour', colour); applyColour(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+
+// sheets
+const scrim = $('scrim');
+function open(id){ closeAll(); scrim.classList.add('on'); $(id).classList.add('on'); }
+function closeAll(){ document.querySelectorAll('.sheet.on').forEach(s => s.classList.remove('on')); scrim.classList.remove('on'); $('cal').classList.remove('on'); }
+scrim.onclick = () => { if (!$('calSheet').classList.contains('on')) closeAll(); };
+const scaleText = () => manual ? 'Scale set by you.' : autoPxMm ? 'Scale auto-detected: ' + autoName + '.' : 'Scale is an estimate. Check it with a card for accuracy.';
+$('menuBtn').onclick = () => {
+  $('scaleInfo').textContent = scaleText();
+  $('mZero').hidden = offMm < 0.01;
+  $('mFs').hidden = !document.documentElement.requestFullscreen || matchMedia('(display-mode: standalone)').matches;
+  $('mFs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  open('menu');
+};
+$('mZero').onclick = () => { closeAll(); snapped = false; scrollTo(0, false); };
+$('mFs').onclick = async () => {
+  closeAll();
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch (e) { tip.textContent = 'Full screen is not available here. Add the page to your home screen for an edge-to-edge ruler.'; tip.hidden = false; setTimeout(hush, 5000); }
+};
+$('mCal').onclick = () => startCal();
+
+// calibration
+const obj = $('obj'), sl = $('sl'), ref = $('ref'), pick = $('pick');
+let tmp = pxMm;
+function showObj(){
+  const r = REFS[ref.value];
+  obj.classList.toggle('coin', !!r.d);
+  obj.style.width = (r.d || r.w) * tmp + 'px'; obj.style.height = (r.d || r.h) * tmp + 'px';
+  $('calTip').textContent = r.d ? 'Place the coin inside the circle and resize until its edge just touches the outline. You can also pinch.'
+    : 'Lay a card upright at the top of the screen and resize until the outline is exactly as wide as the card. You can also pinch.';
+  sl.value = tmp;
+}
+function startCal(){
+  tmp = pxMm;
+  $('pickWrap').hidden = candidates.length < 2;
+  pick.innerHTML = candidates.map((c, i) => '<option value="' + i + '"' + (c[0] === autoName ? ' selected' : '') + '>' + c[0] + '</option>').join('');
+  $('reset').hidden = !autoPxMm;
+  open('calSheet'); scrim.classList.remove('on'); $('cal').classList.add('on'); showObj();
+}
+pick.onchange = () => { const c = candidates[+pick.value]; tmp = autoPxMm = c[1] / MM_IN; autoName = c[0]; showObj(); };
+ref.onchange = showObj;
+sl.oninput = () => { tmp = parseFloat(sl.value); showObj(); };
+$('minus').onclick = () => { tmp = Math.max(2, tmp - 0.01); showObj(); };
+$('plus').onclick = () => { tmp = Math.min(12, tmp + 0.01); showObj(); };
+$('reset').onclick = () => { if (autoPxMm) { tmp = autoPxMm; showObj(); } };
+$('done').onclick = () => {
+  manual = !(autoPxMm && Math.abs(tmp - autoPxMm) < 1e-6);
+  pxMm = tmp; store.set('pxmm', manual ? String(pxMm) : null); store.set('hello', '1');
+  closeAll(); draw();
+};
+let pinch = null; const pts = new Map();
+const calEl = $('cal');
+calEl.addEventListener('pointerdown', e => pts.set(e.pointerId, e));
+calEl.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+  if (pts.size === 2) {
+    const [a, b] = [...pts.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    if (pinch) { tmp = Math.min(12, Math.max(2, tmp * d / pinch)); showObj(); }
+    pinch = d;
+  }
+});
+const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+calEl.addEventListener('pointerup', up); calEl.addEventListener('pointercancel', up);
+
+// first visit: one question, then the screen is just the ruler
+$('hOk').onclick = () => { store.set('hello', '1'); closeAll(); say('start', 'Tap to measure. Drag to scroll.', 4000); };
+$('hCheck').onclick = () => startCal();
+
+const ro = new ResizeObserver(() => draw()); ro.observe(document.body);
+document.fonts && document.fonts.ready.then(() => draw());
+applyColour();
+detect().then(() => {
+  if (store.get('hello') || manual) { say('start', 'Tap to measure. Drag to scroll.', 4000); return; }
+  $('hTitle').textContent = autoPxMm ? 'Detected: ' + autoName : 'One quick check';
+  $('hText').textContent = autoPxMm
+    ? 'The ruler is already sized for this phone. If you have a bank card handy, a five-second check makes it exact.'
+    : 'Your browser does not say which phone this is. Hold a bank card against the screen once and the ruler will be exact from then on.';
+  $('hOk').textContent = autoPxMm ? 'Looks good' : 'Later';
+  open('hello');
+});
+}
+</script>
+</body>
+</html>

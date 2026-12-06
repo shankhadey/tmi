@@ -203,6 +203,41 @@
       opacity: 0.5;
     }
 
+    .ruler-strip {
+      width: min(420px, 100%);
+      height: 64px;
+      background:
+        repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 42px) 0 0 / 100% 28px no-repeat,
+        repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 21px) 0 0 / 100% 18px no-repeat,
+        repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 4.2px) 0 0 / 100% 10px no-repeat,
+        #fff;
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      transition: transform 0.6s ease;
+    }
+
+    .ruler-strip:hover {
+      transform: translateY(-5px);
+    }
+
+    .ruler-button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 34px;
+      border: 1px solid #111;
+      color: #111;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .ruler-button:hover {
+      background: #111;
+      color: #fff;
+    }
+
     .void-button {
       margin-top: 20px;
       background: none !important;
@@ -227,6 +262,7 @@
           <a href="#" onclick="showTab('prod1')">Fine</a>
           <a href="#" onclick="showTab('prod2')">NothingGPT</a>
           <a href="#" onclick="showTab('prod3')">Void</a>
+          <a href="#" onclick="showTab('prod4')">Ruler</a>
         </div>
       </li>
       <li><a href="#" onclick="showTab('cert')">Certification</a></li>
@@ -273,6 +309,13 @@
       <p>TMI’s credentialing division was established to address growing fatigue around professional certifications, continuous optimization, and self-improvement frameworks. The Institute now offers an official digital credential certifying that the recipient is done.</p>
       <p>The certification does not require coursework, testing, or renewal.</p>
       <blockquote><i>“You’ve completed enough,” the spokesperson said. “This certificate simply acknowledges that.”</i></blockquote>
+
+      <hr>
+
+      <h3>Addendum: Ruler™<br><small>TMI Measurement Division — December 2026</small></h3>
+      <p>Following a 14-month review of the measurement industry, TMI researchers concluded that the ruler was completed in approximately 3000 BC and has required no further work since. The Institute’s contribution was to remove the ruler.</p>
+      <p>Ruler™ converts the phone you are already holding into a standard centimetre and inch ruler. No additional object is required.</p>
+      <blockquote><i>“Unlike our other products, Ruler™ works,” the spokesperson said. “The Institute regrets this and is reviewing how it happened.”</i></blockquote>
     </section>
 
     <section id="prod1" class="tab-content">
@@ -308,6 +351,29 @@
         <button class="void-button" disabled>Out of Stock</button>
         <p style="font-size: 10px; opacity: 0.5; text-align: center;">By design, we have produced zero units.</p>
       </div>
+    </section>
+
+    <section id="prod4" class="tab-content">
+      <h2>Ruler™</h2>
+      <p>Your phone is already about six inches long. We labelled it.</p>
+
+      <div class="void-container">
+        <div class="ruler-strip" aria-hidden="true"></div>
+        <p class="void-caption">The TMI Ruler (Standard Edition)</p>
+        <a class="ruler-button" href="ruler/">Open Ruler™</a>
+        <p style="font-size: 10px; opacity: 0.5; text-align: center;">Best used on a phone. Works on a laptop, but so does a laptop.</p>
+      </div>
+
+      <h3>Findings</h3>
+      <p>Measures things. Does not measure anything else. Centimetres on one edge, inches on the other, accurate to the millimetre and the sixteenth of an inch, which TMI considers more precision than most situations deserve.</p>
+      <p>The ruler is infinitely long. The Institute was unable to find a reason to stop it, so it did not. To measure something longer than your phone, scroll until the red line reaches the top and slide the phone along. This is the only instruction.</p>
+      <p>Ruler™ detects most phones automatically. Where it cannot, it asks you to hold a bank card against the screen once. TMI acknowledges that this briefly requires an additional object.</p>
+
+      <h3>What Ruler™ Does Not Include</h3>
+      <p>An account. A subscription. Artificial intelligence. Notifications. A dark pattern. A light pattern. Any pattern.</p>
+
+      <h3>Cost: $0.00</h3>
+      <p>The Institute considered charging for Ruler™ but determined that the effort of collecting payment exceeded the effort of building it.</p>
     </section>
 
     <section id="cert" class="tab-content">

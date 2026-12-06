@@ -428,10 +428,11 @@
         
         <script>
           // Save name to memory when they click the link
-          document.getElementById('buy-link').addEventListener('click', function() {
+          document.getElementById('buy-link').addEventListener('click', function(event) {
             const name = document.getElementById('name').value.trim();
             if (name) {
               localStorage.setItem('certName', name);
+              localStorage.setItem('certStarted', String(Date.now()));
             } else {
               alert("Please enter your name before proceeding.");
               event.preventDefault(); // Stop them from paying without a name
@@ -455,12 +456,31 @@
 
   <script>
 
-    window.onload = function() {
+    // Square redirects paying customers to ?status=<secret code>. Only the SHA-256 fingerprint of that
+    // code lives here, so reading this file does not reveal it. To rotate it, set a new code in Square's
+    // redirect URL and put sha256(newCode) here.
+    const CERT_CODE_HASH = '361c6d865ce7c63ab18a86dd67e29a52986ad9783c79f41ce1e43786b11e1ca7';
+    const CERT_WINDOW_MS = 3 * 60 * 60 * 1000; // the return must come within 3 hours of clicking Pay
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    window.onload = async function() {
       const urlParams = new URLSearchParams(window.location.search);
       const status = urlParams.get('status');
       const savedName = localStorage.getItem('certName');
+      const started = Number(localStorage.getItem('certStarted')) || 0;
 
-      if (status === 'success' && savedName) {
+      // Remove the code from the address bar straight away, whatever happens next
+      if (status) window.history.replaceState({}, document.title, window.location.pathname);
+
+      let paid = false;
+      try { paid = !!status && savedName && Date.now() - started < CERT_WINDOW_MS && await sha256Hex(status) === CERT_CODE_HASH; }
+      catch (e) { paid = false; }
+
+      if (paid) {
         // Fill the input field back up just for visual confirmation
         document.getElementById('name').value = savedName;
         
@@ -472,7 +492,7 @@
         
         // Clean up: remove the name from memory and the URL
         localStorage.removeItem('certName');
-        window.history.replaceState({}, document.title, window.location.pathname);
+        localStorage.removeItem('certStarted');
       }
     };
 

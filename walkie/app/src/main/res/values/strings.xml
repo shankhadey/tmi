@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Roger</string>
+
+    <string name="setup_title">Hello!</string>
+    <string name="setup_hint">Both phones need the same secret code.</string>
+    <string name="make_code">Make a secret code</string>
+    <string name="have_code">I have a code</string>
+    <string name="show_code_title">Your secret code</string>
+    <string name="show_code_hint">Tap the same pictures on the other phone</string>
+    <string name="done">Done</string>
+    <string name="enter_code_title">Tap the code</string>
+    <string name="backspace">Erase last picture</string>
+    <string name="back">Back</string>
+    <string name="picture">Picture %1$s</string>
+    <string name="slot_empty">Empty spot %1$d</string>
+    <string name="slot_full">Spot %1$d, %2$s</string>
+    <string name="pick_animal">Pick your animal</string>
+    <string name="animal">Animal %1$s</string>
+    <string name="permission_title">One more thing</string>
+    <string name="permission_reason">Roger needs the microphone to talk, and notifications so it can stay on.</string>
+    <string name="battery_reason">Say yes to the next question so it works with the screen off.</string>
+    <string name="ok">OK</string>
+    <string name="mic_title">No microphone</string>
+    <string name="mic_reason">A grown-up needs to allow the microphone so your friend can hear you.</string>
+    <string name="mic_settings">Open app settings</string>
+    <string name="mic_allow">Allow microphone</string>
+
+    <string name="talk">Talk</string>
+    <string name="talk_label">TALK</string>
+    <string name="voice_normal">My own voice</string>
+    <string name="voice_robot">Robot voice</string>
+    <string name="voice_chipmunk">Chipmunk voice</string>
+    <string name="voice_monster">Monster voice</string>
+    <string name="sound_ring">Send a bell sound</string>
+    <string name="sound_laser">Send a rocket sound</string>
+    <string name="sound_toot">Send a toot sound</string>
+    <string name="sound_siren">Send a siren sound</string>
+    <string name="sound_quack">Send a duck sound</string>
+    <string name="sound_boing">Send a boing sound</string>
+    <string name="turn_on">Turn walkie talkie on</string>
+    <string name="on_label">ON</string>
+    <string name="settings_gear">Grown-up settings, hold for two seconds</string>
+
+    <string name="status_searching">Looking…</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_talking">Talking</string>
+    <string name="status_listening">Listening</string>
+    <string name="status_no_wifi">No Wi-Fi</string>
+    <string name="status_off">Off</string>
+
+    <string name="settings_title">Grown-ups</string>
+    <string name="close">Close settings</string>
+    <string name="skin">Look</string>
+    <string name="skin_toy">Toy</string>
+    <string name="skin_space">Space</string>
+    <string name="skin_jungle">Jungle</string>
+    <string name="your_animal">Animal</string>
+    <string name="volume">Volume</string>
+    <string name="volume_keys">Volume buttons talk</string>
+    <string name="secret_code">Secret code</string>
+    <string name="show_code">Show the code</string>
+    <string name="new_code">New code</string>
+    <string name="new_code_confirm">Change the secret code? The other phone will stop hearing this one until you enter the new code there.</string>
+    <string name="change">Change</string>
+    <string name="cancel">Cancel</string>
+    <string name="lock_app">Lock to this app</string>
+    <string name="lock_hint">To leave, hold Back and Recents together, or swipe up and hold.</string>
+    <string name="radio_off">Turn radio off</string>
+
+    <string name="channel_name">Walkie talkie</string>
+    <string name="notification_title">Roger is on</string>
+    <string name="notification_text">Your walkie talkie is listening</string>
+    <string name="notification_off">Turn off</string>
+</resources>

@@ -1,0 +1,86 @@
+package family.roger.app
+
+/** Every colour a skin changes. */
+data class Palette(
+    val background: Int,
+    val onBackground: Int,
+    val body: Int,
+    val bodyLedge: Int,
+    val bodyShine: Int,
+    val onBody: Int,
+    val dark: Int,
+    val lcd: Int,
+    val lcdInk: Int,
+    val talk: Int,
+    val onTalk: Int,
+    val key: Int,
+    val onKey: Int,
+    val accent: Int,
+    val sounds: List<Int>,
+    val lightBars: Boolean,
+)
+
+enum class Skin(val palette: Palette) {
+    TOY(
+        Palette(
+            background = color(0x4FC3F7),
+            onBackground = color(0x14213D),
+            body = color(0xFFC928),
+            bodyLedge = color(0xC98A00),
+            bodyShine = color(0xFFE27A),
+            onBody = color(0x5A3A00),
+            dark = color(0x33334A),
+            lcd = color(0xC6F6CF),
+            lcdInk = color(0x16402A),
+            talk = color(0xFF3B4E),
+            onTalk = color(0xFFFFFF),
+            key = color(0x41415E),
+            onKey = color(0xFFFFFF),
+            accent = color(0x23B5FF),
+            sounds = listOf(0xFF7043, 0x7E57C2, 0x26A69A, 0xEF5350, 0x42A5F5, 0x66BB6A).map(::color),
+            lightBars = true,
+        ),
+    ),
+    SPACE(
+        Palette(
+            background = color(0x0B0B2A),
+            onBackground = color(0xE8E6FF),
+            body = color(0x3B2C8F),
+            bodyLedge = color(0x221764),
+            bodyShine = color(0x6A58C8),
+            onBody = color(0xE8E6FF),
+            dark = color(0x150F3D),
+            lcd = color(0x8CF6FF),
+            lcdInk = color(0x06303D),
+            talk = color(0xFF3FA4),
+            onTalk = color(0xFFFFFF),
+            key = color(0x7A5CF0),
+            onKey = color(0xFFFFFF),
+            accent = color(0x3DF0FF),
+            sounds = listOf(0x00B8D4, 0xD500F9, 0x536DFE, 0xFF4081, 0x00BFA5, 0xFF9100).map(::color),
+            lightBars = false,
+        ),
+    ),
+    JUNGLE(
+        Palette(
+            background = color(0x0F4D2E),
+            onBackground = color(0xF1FFE3),
+            body = color(0x4CB648),
+            bodyLedge = color(0x2B7A2E),
+            bodyShine = color(0x8EDB6B),
+            onBody = color(0x0E3A18),
+            dark = color(0x1F3D24),
+            lcd = color(0xFFF1B8),
+            lcdInk = color(0x3D2E00),
+            talk = color(0xFF8A1E),
+            onTalk = color(0xFFFFFF),
+            key = color(0x6D4C2F),
+            onKey = color(0xFFFFFF),
+            accent = color(0xFFD23F),
+            sounds = listOf(0xE5533D, 0x8D6E63, 0x00897B, 0xD81B60, 0x1E88E5, 0xF9A825).map(::color),
+            lightBars = false,
+        ),
+    ),
+}
+
+private fun color(rgb: Int): Int = rgb or (0xFF shl 24)

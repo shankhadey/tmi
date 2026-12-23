@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- antenna -->
+    <path android:fillColor="#33334A" android:pathData="M63,25h8v18h-8z" />
+    <path android:fillColor="#FF3B4E" android:pathData="M67,18a6,6 0,1 1,-0.01 0z" />
+    <!-- body with ledge -->
+    <path android:fillColor="#C98F00" android:pathData="M42,40h25a9,9 0,0 1,9 9v30a9,9 0,0 1,-9 9h-25a9,9 0,0 1,-9 -9v-30a9,9 0,0 1,9 -9z" />
+    <path android:fillColor="#FFC928" android:pathData="M42,37h25a9,9 0,0 1,9 9v29a9,9 0,0 1,-9 9h-25a9,9 0,0 1,-9 -9v-29a9,9 0,0 1,9 -9z" />
+    <!-- screen with a face -->
+    <path android:fillColor="#BFF7C8" android:pathData="M42,43h25a4,4 0,0 1,4 4v13a4,4 0,0 1,-4 4h-25a4,4 0,0 1,-4 -4v-13a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#33334A" android:pathData="M46.5,49a2.5,2.8 0,1 1,-0.01 0zM62.5,49a2.5,2.8 0,1 1,-0.01 0z" />
+    <path android:strokeColor="#33334A" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M49,57q5.5,5 11,0" />
+    <!-- talk button -->
+    <path android:fillColor="#FF3B4E" android:pathData="M54.5,67a7,7 0,1 1,-0.01 0z" />
+</vector>
